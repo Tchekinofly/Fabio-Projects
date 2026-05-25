@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#D4537E">
+<title>Salão da Ana</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --rose: #F4C0D1; --rose-deep: #D4537E; --rose-dark: #72243E;
+    --rose-light: #FBEAF0; --rose-mid: #ED93B1;
+    --cream: #FAF8F5; --text: #2C2422; --muted: #8B7B76;
+    --white: #FFFFFF; --border: rgba(212,83,126,0.15);
+    --green: #639922; --green-light: #EAF3DE; --green-dark: #3B6D11;
+    --amber: #BA7517; --amber-light: #FAEEDA;
+    --red: #E24B4A; --red-light: #FCEBEB;
+  }
+  html, body { height: 100%; overflow: hidden; font-family: Georgia, serif; background: #F0EBE8; }
+  .app { display: flex; flex-direction: column; height: 100vh; max-width: 430px; margin: 0 auto; background: var(--cream); position: relative; overflow: hidden; box-shadow: 0 0 40px rgba(0,0,0,0.15); }
+
+  /* HEADER */
+  .header { background: var(--rose-deep); padding: 52px 20px 18px; flex-shrink: 0; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .header-greeting { font-size: 13px; color: rgba(255,255,255,0.8); font-family: sans-serif; }
+  .header-title { font-size: 22px; color: white; font-weight: normal; letter-spacing: -0.3px; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.75); font-family: sans-serif; margin-top: 2px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--rose-mid); display: flex; align-items: center; justify-content: center; font-size: 17px; color: white; border: 2px solid rgba(255,255,255,0.4); cursor: pointer; flex-shrink: 0; }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  .screen.active { display: flex; }
+  .scroll-content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 24px; }
+  .scroll-content::-webkit-scrollbar { display: none; }
+
+  /* CARDS */
+  .card { background: var(--white); border-radius: 16px; padding: 16px; border: 0.5px solid var(--border); }
+  .card-title { font-size: 11px; color: var(--muted); font-family: sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title a { color: var(--rose-deep); text-transform: none; letter-spacing: 0; font-weight: 400; cursor: pointer; font-size: 12px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--white); border-radius: 14px; padding: 14px 12px; border: 0.5px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--muted); font-family: sans-serif; margin-bottom: 6px; line-height: 1.3; }
+  .stat-value { font-size: 20px; color: var(--text); letter-spacing: -0.5px; }
+  .stat-value.green { color: var(--green-dark); }
+  .stat-value.rose { color: var(--rose-dark); }
+  .stat-change { font-size: 11px; font-family: sans-serif; margin-top: 4px; color: var(--muted); }
+  .stat-change.up { color: var(--green); }
+  .stat-change.down { color: var(--red); }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 10px; font-family: sans-serif; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .badge.done { background: var(--green-light); color: var(--green-dark); }
+  .badge.next { background: var(--rose-light); color: var(--rose-dark); }
+  .badge.later { background: #F1EFE8; color: #5F5E5A; }
+  .badge.pending { background: var(--amber-light); color: var(--amber); }
+
+  /* APPOINTMENTS */
+  .appt-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .appt-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .appt-time { font-size: 12px; color: var(--muted); font-family: sans-serif; min-width: 38px; text-align: center; }
+  .appt-time strong { display: block; font-size: 14px; color: var(--text); font-family: Georgia, serif; font-weight: normal; }
+  .appt-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .appt-dot.done { background: var(--green); }
+  .appt-dot.next { background: var(--rose-deep); }
+  .appt-dot.later { background: #D3D1C7; }
+  .appt-info { flex: 1; min-width: 0; }
+  .appt-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .appt-service { font-size: 11px; color: var(--muted); font-family: sans-serif; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .appt-right { text-align: right; flex-shrink: 0; }
+  .appt-price { font-size: 13px; color: var(--text); font-family: sans-serif; margin-bottom: 3px; }
+
+  /* BUTTONS */
+  .btn-primary { background: var(--rose-deep); color: white; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-family: sans-serif; width: 100%; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-outline { background: transparent; color: var(--rose-deep); border: 1px solid var(--rose-mid); border-radius: 12px; padding: 11px 8px; font-size: 13px; font-family: sans-serif; flex: 1; cursor: pointer; transition: background 0.15s; }
+  .btn-outline:active { background: var(--rose-light); }
+  .btn-sm { background: transparent; color: var(--rose-deep); border: 1px solid var(--rose-mid); border-radius: 10px; padding: 8px 14px; font-size: 12px; font-family: sans-serif; cursor: pointer; white-space: nowrap; }
+  .btn-row { display: flex; gap: 10px; }
+
+  /* INSTALLMENTS */
+  .installment-bar { height: 5px; background: var(--border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .installment-fill { height: 100%; border-radius: 3px; background: var(--rose-deep); }
+
+  /* TAB BAR */
+  .tab-bar { background: var(--white); border-top: 0.5px solid var(--border); padding: 8px 0 env(safe-area-inset-bottom, 12px); display: flex; flex-shrink: 0; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 0; border: none; background: transparent; }
+  .tab i { font-size: 22px; color: #B4B2A9; transition: color 0.2s; }
+  .tab span { font-size: 10px; color: #B4B2A9; font-family: sans-serif; transition: color 0.2s; }
+  .tab.active i, .tab.active span { color: var(--rose-deep); }
+
+  /* CLIENTS */
+  .client-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--border); cursor: pointer; }
+  .client-item:last-child { border-bottom: none; }
+  .client-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; flex-shrink: 0; font-family: sans-serif; }
+  .client-name { font-size: 15px; color: var(--text); }
+  .client-detail { font-size: 12px; color: var(--muted); font-family: sans-serif; margin-top: 2px; }
+  .tag { display: inline-block; font-size: 10px; font-family: sans-serif; padding: 2px 9px; border-radius: 20px; background: var(--rose-light); color: var(--rose-dark); margin-right: 4px; margin-top: 4px; }
+
+  /* SEARCH */
+  .search-bar { background: var(--white); border-radius: 14px; padding: 12px 16px; border: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .search-bar input { border: none; outline: none; font-size: 14px; color: var(--text); font-family: sans-serif; background: transparent; flex: 1; }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar i { color: var(--muted); font-size: 18px; }
+
+  /* FINANCE */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; border-radius: 5px 5px 0 0; }
+  .bar-label { font-size: 10px; color: var(--muted); font-family: sans-serif; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-label { font-size: 14px; color: var(--muted); font-family: sans-serif; }
+  .summary-value { font-size: 15px; font-family: sans-serif; color: var(--text); }
+  .summary-value.highlight { color: var(--green-dark); font-size: 17px; font-weight: 500; }
+
+  /* CALENDAR WEEK */
+  .week-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-top: 14px; }
+  .week-scroll::-webkit-scrollbar { display: none; }
+  .day-pill { text-align: center; flex-shrink: 0; cursor: pointer; padding: 4px 2px; }
+  .day-pill .day-name { font-size: 11px; color: rgba(255,255,255,0.7); font-family: sans-serif; margin-bottom: 4px; }
+  .day-pill .day-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; color: rgba(255,255,255,0.85); font-family: sans-serif; }
+  .day-pill.active .day-num { background: rgba(255,255,255,0.25); color: white; }
+  .day-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.6); margin: 3px auto 0; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(44,36,34,0.55); display: flex; align-items: flex-end; z-index: 100; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--cream); border-radius: 24px 24px 0 0; padding: 20px; width: 100%; max-height: 90vh; overflow-y: auto; transform: translateY(40px); transition: transform 0.25s; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .modal-title { font-size: 18px; color: var(--text); margin-bottom: 16px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; color: var(--muted); font-family: sans-serif; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; display: block; font-weight: 600; }
+  .form-input { width: 100%; background: var(--white); border: 0.5px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: sans-serif; color: var(--text); outline: none; }
+  .form-input:focus { border-color: var(--rose-mid); }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+  .pay-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pay-method { padding: 10px 4px; border-radius: 12px; border: 0.5px solid var(--border); text-align: center; cursor: pointer; font-size: 11px; font-family: sans-serif; color: var(--muted); background: var(--white); transition: all 0.15s; }
+  .pay-method.selected { background: var(--rose-light); border-color: var(--rose-mid); color: var(--rose-dark); }
+  .modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--rose-light); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--rose-dark); }
+
+  /* TOAST */
+  .toast { position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-20px); background: var(--text); color: white; font-family: sans-serif; font-size: 14px; padding: 12px 20px; border-radius: 20px; z-index: 200; opacity: 0; transition: all 0.3s; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-family: sans-serif; font-size: 14px; }
+  .empty i { font-size: 48px; color: var(--rose-light); margin-bottom: 12px; display: block; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--green); }
+  .progress-fill.rose { background: var(--rose-deep); }
+  .service-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .service-fill { height: 100%; border-radius: 3px; }
+
+  /* DETAIL CARD */
+  .detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .detail-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; font-family: sans-serif; flex-shrink: 0; }
+  .detail-name { font-size: 19px; color: var(--text); }
+  .detail-sub { font-size: 13px; color: var(--muted); font-family: sans-serif; margin-top: 2px; }
+
+  .section-label { font-size: 11px; color: var(--muted); font-family: sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER (shared, updated per screen) -->
+  <div class="header" id="main-header">
+    <div class="header-top">
+      <div>
+        <div class="header-greeting" id="h-greeting">Bom dia! ✨</div>
+        <div class="header-title" id="h-title">Salão da Ana</div>
+        <div class="header-sub" id="h-sub"></div>
+      </div>
+      <div class="avatar" id="header-avatar" onclick="switchTab('home')">A</div>
+    </div>
+    <!-- agenda week selector injected here -->
+    <div id="week-bar"></div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div id="screen-home" class="screen active">
+    <div class="scroll-content">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Faturamento deste mês</div>
+          <div class="stat-value green" id="stat-fat">R$ 4.820</div>
+          <div class="stat-change up" id="stat-fat-change">↑ 12% vs mês anterior</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Recebido hoje</div>
+          <div class="stat-value rose" id="stat-hoje">R$ 310</div>
+          <div class="stat-change" id="stat-hoje-sub">2 atendimentos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Clientes este mês</div>
+          <div class="stat-value" id="stat-clientes">47</div>
+          <div class="stat-change up">↑ 5 novas</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">A receber (parcelas)</div>
+          <div class="stat-value rose" id="stat-parcelas">R$ 623</div>
+          <div class="stat-change down">3 pendentes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Agenda de hoje <a onclick="switchTab('agenda')">ver tudo →</a></div>
+        <div id="home-agenda-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-outline" onclick="openModal('modal-agendar')">📅 Agendar</button>
+        <button class="btn-outline" onclick="openModal('modal-pagamento')">💳 Registrar pagamento</button>
+      </div>
+
+      <div class="card" id="home-parcelas-card">
+        <div class="card-title">Parcelas no cartão</div>
+        <div id="home-parcelas-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AGENDA ===== -->
+  <div id="screen-agenda" class="screen">
+    <div class="scroll-content">
+      <div id="agenda-day-label" class="section-label"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="agenda-list"></div>
+      </div>
+      <button class="btn-primary" onclick="openModal('modal-agendar')">
+        <i class="ti ti-plus" aria-hidden="true"></i> Novo agendamento
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CLIENTES ===== -->
+  <div id="screen-clientes" class="screen">
+    <div class="scroll-content">
+      <div class="search-bar">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Buscar cliente…" id="search-input" oninput="filterClients()">
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="clients-list"></div>
+      </div>
+      <button class="btn-primary" onclick="openModal('modal-novo-cliente')">
+        <i class="ti ti-plus" aria-hidden="true"></i> Cadastrar nova cliente
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== FINANCEIRO ===== -->
+  <div id="screen-financeiro" class="screen">
+    <div class="scroll-content">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-family:sans-serif">Total recebido em maio</div>
+            <div style="font-size:30px;color:var(--green-dark);letter-spacing:-1px;margin-top:4px">R$ 4.820</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--muted);font-family:sans-serif">Meta do mês</div>
+            <div style="font-size:18px;color:var(--text);margin-top:4px">R$ 5.000</div>
+            <div style="font-size:12px;color:var(--green);font-family:sans-serif">96% ✓</div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:96%"></div></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">Recebido à vista</div>
+          <div class="stat-value green" style="font-size:18px">R$ 2.640</div>
+          <div class="stat-change">Dinheiro + Pix</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Recebido cartão</div>
+          <div class="stat-value rose" style="font-size:18px">R$ 2.180</div>
+          <div class="stat-change">18 transações</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Faturamento — últimos 5 meses</div>
+        <div class="bar-chart">
+          <div class="bar-wrap"><div class="bar" style="height:62%;background:var(--rose-light)"></div><div class="bar-label">Jan</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:55%;background:var(--rose-light)"></div><div class="bar-label">Fev</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:75%;background:var(--rose-mid)"></div><div class="bar-label">Mar</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:86%;background:var(--rose-mid)"></div><div class="bar-label">Abr</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:96%;background:var(--rose-deep)"></div><div class="bar-label" style="color:var(--rose-deep);font-weight:600">Mai</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Por forma de pagamento</div>
+        <div class="summary-row"><div class="summary-label">💵 Dinheiro</div><div class="summary-value">R$ 1.380</div></div>
+        <div class="summary-row"><div class="summary-label">⚡ Pix</div><div class="summary-value">R$ 1.260</div></div>
+        <div class="summary-row"><div class="summary-label">💳 Débito</div><div class="summary-value">R$ 830</div></div>
+        <div class="summary-row"><div class="summary-label">💳 Crédito à vista</div><div class="summary-value">R$ 590</div></div>
+        <div class="summary-row"><div class="summary-label">💳 Crédito parcelado</div><div class="summary-value">R$ 760</div></div>
+        <div class="summary-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:14px">
+          <div style="font-size:14px;color:var(--text);font-family:sans-serif;font-weight:600">Total</div>
+          <div class="summary-value highlight">R$ 4.820</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Parcelas a receber</div>
+        <div id="fin-parcelas"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Serviços mais realizados</div>
+        <div id="fin-servicos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab active" id="tab-home" onclick="switchTab('home')">
+      <i class="ti ti-home" aria-hidden="true"></i><span>Início</span>
+    </button>
+    <button class="tab" id="tab-agenda" onclick="switchTab('agenda')">
+      <i class="ti ti-calendar" aria-hidden="true"></i><span>Agenda</span>
+    </button>
+    <button class="tab" id="tab-clientes" onclick="switchTab('clientes')">
+      <i class="ti ti-users" aria-hidden="true"></i><span>Clientes</span>
+    </button>
+    <button class="tab" id="tab-financeiro" onclick="switchTab('financeiro')">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i><span>Financeiro</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== MODAIS ===== -->
+
+<!-- Modal Agendar -->
+<div class="modal-overlay" id="modal-agendar" onclick="handleOverlayClick(event,'modal-agendar')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Novo agendamento</div>
+    <div class="form-group">
+      <label class="form-label">Cliente</label>
+      <input class="form-input" type="text" id="ag-cliente" placeholder="Nome da cliente…" list="client-datalist">
+      <datalist id="client-datalist"></datalist>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Serviço</label>
+      <input class="form-input" type="text" id="ag-servico" placeholder="Ex: Coloração, Escova, Corte…" list="service-datalist">
+      <datalist id="service-datalist">
+        <option value="Coloração"></option><option value="Escova progressiva"></option>
+        <option value="Corte feminino"></option><option value="Hidratação"></option>
+        <option value="Luzes"></option><option value="Manicure"></option>
+        <option value="Pedicure"></option><option value="Escova"></option>
+      </datalist>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Data</label>
+        <input class="form-input" type="date" id="ag-data">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Horário</label>
+        <input class="form-input" type="time" id="ag-hora" value="09:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input class="form-input" type="number" id="ag-valor" placeholder="0,00" inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duração</label>
+        <input class="form-input" type="text" id="ag-duracao" placeholder="1h30">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações (opcional)</label>
+      <input class="form-input" type="text" id="ag-obs" placeholder="Ex: alergia a amônia…">
+    </div>
+    <button class="btn-primary" onclick="salvarAgendamento()">✓ Confirmar agendamento</button>
+    <div style="height:8px"></div>
+    <button class="btn-outline" style="width:100%;border-radius:14px;padding:12px" onclick="closeModal('modal-agendar')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Pagamento -->
+<div class="modal-overlay" id="modal-pagamento" onclick="handleOverlayClick(event,'modal-pagamento')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar pagamento</div>
+    <div class="form-group">
+      <label class="form-label">Cliente</label>
+      <input class="form-input" type="text" id="pg-cliente" placeholder="Nome da cliente…" list="client-datalist">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Serviço realizado</label>
+      <input class="form-input" type="text" id="pg-servico" placeholder="Ex: Coloração…" list="service-datalist">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Valor total (R$)</label>
+      <input class="form-input" type="number" id="pg-valor" placeholder="0,00" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Forma de pagamento</label>
+      <div class="pay-methods" id="pay-methods">
+        <div class="pay-method selected" onclick="selectPay(this)">💵 Dinheiro</div>
+        <div class="pay-method" onclick="selectPay(this)">⚡ Pix</div>
+        <div class="pay-method" onclick="selectPay(this)">💳 Débito</div>
+        <div class="pay-method" onclick="selectPay(this)">💳 Crédito</div>
+        <div class="pay-method" onclick="selectPay(this)">💳 Parcelado</div>
+        <div class="pay-method" onclick="selectPay(this)">📝 Fiado</div>
+      </div>
+    </div>
+    <div id="parcel-group" style="display:none" class="form-group">
+      <label class="form-label">Número de parcelas</label>
+      <input class="form-input" type="number" id="pg-parcelas" placeholder="Ex: 3" min="2" max="12" inputmode="numeric">
+    </div>
+    <button class="btn-primary" onclick="salvarPagamento()">✓ Registrar pagamento</button>
+    <div style="height:8px"></div>
+    <button class="btn-outline" style="width:100%;border-radius:14px;padding:12px" onclick="closeModal('modal-pagamento')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Nova Cliente -->
+<div class="modal-overlay" id="modal-novo-cliente" onclick="handleOverlayClick(event,'modal-novo-cliente')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nova cliente</div>
+    <div class="form-group">
+      <label class="form-label">Nome completo</label>
+      <input class="form-input" type="text" id="nc-nome" placeholder="Ex: Maria Silva">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Telefone / WhatsApp</label>
+      <input class="form-input" type="tel" id="nc-tel" placeholder="(11) 99999-9999" inputmode="tel">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Aniversário (opcional)</label>
+      <input class="form-input" type="date" id="nc-aniv">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações (alergias, preferências…)</label>
+      <input class="form-input" type="text" id="nc-obs" placeholder="Ex: alergia a amônia, prefere manhã">
+    </div>
+    <button class="btn-primary" onclick="salvarCliente()">✓ Cadastrar cliente</button>
+    <div style="height:8px"></div>
+    <button class="btn-outline" style="width:100%;border-radius:14px;padding:12px" onclick="closeModal('modal-novo-cliente')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal Detalhe Cliente -->
+<div class="modal-overlay" id="modal-cliente-detalhe" onclick="handleOverlayClick(event,'modal-cliente-detalhe')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="detail-header">
+      <div class="detail-avatar" id="cd-avatar">M</div>
+      <div>
+        <div class="detail-name" id="cd-nome">Maria</div>
+        <div class="detail-sub" id="cd-tel"></div>
+      </div>
+    </div>
+    <div class="stats-grid" style="margin-bottom:16px">
+      <div class="stat" style="text-align:center">
+        <div style="font-size:24px;color:var(--rose-dark)" id="cd-count">0</div>
+        <div class="stat-label">atendimentos</div>
+      </div>
+      <div class="stat" style="text-align:center">
+        <div style="font-size:20px;color:var(--green-dark)" id="cd-total">R$ 0</div>
+        <div class="stat-label">total gasto</div>
+      </div>
+    </div>
+    <div id="cd-obs-block" style="margin-bottom:14px;display:none">
+      <div class="form-label">Observações</div>
+      <div style="font-size:14px;color:var(--text);font-family:sans-serif;background:var(--cream);border-radius:12px;padding:12px;border:0.5px solid var(--border)" id="cd-obs"></div>
+    </div>
+    <div id="cd-aniv-block" style="margin-bottom:14px;display:none">
+      <div class="form-label">Aniversário</div>
+      <div style="font-size:14px;color:var(--text);font-family:sans-serif" id="cd-aniv"></div>
+    </div>
+    <div class="btn-row" style="margin-top:4px">
+      <button class="btn-outline" onclick="whatsappCliente()">💬 WhatsApp</button>
+      <button class="btn-primary" style="flex:1" onclick="agendarParaCliente()">📅 Agendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const today = new Date();
+const todayStr = today.toISOString().split('T')[0];
+
+let clients = JSON.parse(localStorage.getItem('sac_clients') || '[]');
+let appointments = JSON.parse(localStorage.getItem('sac_appointments') || '[]');
+let payments = JSON.parse(localStorage.getItem('sac_payments') || '[]');
+
+// Seed demo data if empty
+if (clients.length === 0) {
+  clients = [
+    { id:1, nome:'Carla Mendes', tel:'(11) 99876-5432', obs:'Tem alergia a amônia. Prefere horários da manhã. Cabelo fino e sensível.', aniv:'1990-03-15', cor:'#D4537E' },
+    { id:2, nome:'Beatriz Lima', tel:'(11) 98765-4321', obs:'', aniv:'', cor:'#639922' },
+    { id:3, nome:'Fernanda Costa', tel:'(11) 97654-3210', obs:'Cabelo muito resistente, precisa de mais tempo.', aniv:'1985-07-22', cor:'#185FA5' },
+    { id:4, nome:'Júlia Ribeiro', tel:'(11) 96543-2109', obs:'', aniv:'1995-12-01', cor:'#BA7517' },
+    { id:5, nome:'Sandra Oliveira', tel:'(11) 95432-1098', obs:'Prefere produtos sem sulfato.', aniv:'', cor:'#0F6E56' },
+    { id:6, nome:'Patrícia Alves', tel:'(11) 94321-0987', obs:'Cabelo muito danificado, evitar descoloração.', aniv:'1988-09-10', cor:'#993C1D' },
+    { id:7, nome:'Larissa Nunes', tel:'(11) 93210-9876', obs:'', aniv:'', cor:'#534AB7' },
+  ];
+  localStorage.setItem('sac_clients', JSON.stringify(clients));
+}
+
+if (appointments.length === 0) {
+  appointments = [
+    { id:1, clienteId:1, servico:'Coloração + hidratação', data:todayStr, hora:'09:00', valor:220, duracao:'2h', obs:'', status:'done' },
+    { id:2, clienteId:2, servico:'Corte feminino', data:todayStr, hora:'11:00', valor:90, duracao:'1h', obs:'', status:'done' },
+    { id:3, clienteId:3, servico:'Escova progressiva', data:todayStr, hora:'14:00', valor:180, duracao:'2h30', obs:'', status:'next' },
+    { id:4, clienteId:4, servico:'Manicure + pedicure', data:todayStr, hora:'16:00', valor:70, duracao:'1h', obs:'', status:'later' },
+    { id:5, clienteId:5, servico:'Luzes + tônico', data: addDays(todayStr,2), hora:'10:00', valor:280, duracao:'3h', obs:'', status:'later' },
+    { id:6, clienteId:7, servico:'Escova + corte', data: addDays(todayStr,2), hora:'15:00', valor:130, duracao:'1h30', obs:'', status:'later' },
+  ];
+  localStorage.setItem('sac_appointments', JSON.stringify(appointments));
+}
+
+if (payments.length === 0) {
+  payments = [
+    { id:1, clienteId:1, servico:'Coloração + hidratação', valor:220, forma:'dinheiro', parcelas:1, data:todayStr },
+    { id:2, clienteId:2, servico:'Corte feminino', valor:90, forma:'pix', parcelas:1, data:todayStr },
+    { id:3, clienteId:6, servico:'Escova progressiva', valor:360, forma:'parcelado', parcelas:4, data: addDays(todayStr,-17) },
+    { id:4, clienteId:1, servico:'Luzes especiais', valor:220, forma:'parcelado', parcelas:3, data: addDays(todayStr,-20) },
+    { id:5, clienteId:5, servico:'Luzes', valor:280, forma:'parcelado', parcelas:2, data: addDays(todayStr,-5) },
+  ];
+  localStorage.setItem('sac_payments', JSON.stringify(payments));
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function saveAll() {
+  localStorage.setItem('sac_clients', JSON.stringify(clients));
+  localStorage.setItem('sac_appointments', JSON.stringify(appointments));
+  localStorage.setItem('sac_payments', JSON.stringify(payments));
+}
+
+function getClient(id) { return clients.find(c => c.id === id) || { nome:'Desconhecida', cor:'#888', tel:'' }; }
+
+// ===== HELPERS =====
+function formatDate(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+function formatBRL(n) { return 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits:0, maximumFractionDigits:0}); }
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Bom dia! ✨';
+  if (h < 18) return 'Boa tarde! ✨';
+  return 'Boa noite! ✨';
+}
+function todayLabel() {
+  const days = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const d = new Date(todayStr + 'T12:00:00');
+  return `${days[d.getDay()]}, ${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+}
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(); }
+
+// ===== NAVIGATION =====
+let currentTab = 'home';
+let selectedAgendaDate = todayStr;
+
+function switchTab(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  currentTab = name;
+  updateHeader(name);
+  if (name === 'home') renderHome();
+  if (name === 'agenda') renderAgenda();
+  if (name === 'clientes') renderClients();
+  if (name === 'financeiro') renderFinanceiro();
+}
+
+function updateHeader(tab) {
+  const wbar = document.getElementById('week-bar');
+  wbar.innerHTML = '';
+  document.getElementById('h-avatar') && null;
+
+  if (tab === 'home') {
+    document.getElementById('h-greeting').textContent = getGreeting();
+    document.getElementById('h-title').textContent = 'Salão da Ana';
+    document.getElementById('h-sub').textContent = todayLabel();
+    document.getElementById('header-avatar').style.display = '';
+  } else if (tab === 'agenda') {
+    document.getElementById('h-greeting').textContent = 'Maio 2026';
+    document.getElementById('h-title').textContent = 'Agenda';
+    document.getElementById('h-sub').textContent = '';
+    document.getElementById('header-avatar').style.display = 'none';
+    wbar.innerHTML = buildWeekBar();
+  } else if (tab === 'clientes') {
+    const n = clients.length;
+    document.getElementById('h-greeting').textContent = `${n} clientes cadastradas`;
+    document.getElementById('h-title').textContent = 'Clientes';
+    document.getElementById('h-sub').textContent = '';
+    document.getElementById('header-avatar').style.display = 'none';
+  } else if (tab === 'financeiro') {
+    document.getElementById('h-greeting').textContent = 'Resumo do mês';
+    document.getElementById('h-title').textContent = 'Financeiro';
+    document.getElementById('h-sub').textContent = '';
+    document.getElementById('header-avatar').style.display = 'none';
+  }
+}
+
+function buildWeekBar() {
+  const dayNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  let html = '<div class="week-scroll">';
+  for (let i = -1; i <= 5; i++) {
+    const d = new Date(todayStr + 'T12:00:00');
+    d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const hasAppts = appointments.some(a => a.data === ds);
+    const isActive = ds === selectedAgendaDate;
+    html += `<div class="day-pill${isActive?' active':''}" onclick="selectDay('${ds}')">
+      <div class="day-name">${dayNames[d.getDay()]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      ${hasAppts ? '<div class="day-dot"></div>' : '<div style="height:8px"></div>'}
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function selectDay(ds) {
+  selectedAgendaDate = ds;
+  updateHeader('agenda');
+  renderAgenda();
+}
+
+// ===== HOME =====
+function renderHome() {
+  // today's appointments
+  const todayAppts = appointments.filter(a => a.data === todayStr).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const list = document.getElementById('home-agenda-list');
+  if (todayAppts.length === 0) {
+    list.innerHTML = '<div class="empty"><i class="ti ti-calendar" aria-hidden="true"></i>Nenhum agendamento hoje</div>';
+  } else {
+    list.innerHTML = todayAppts.map(a => {
+      const c = getClient(a.clienteId);
+      const badgeMap = { done:'Pago', next:'Em breve', later:'Agendado' };
+      const isNext = a.status === 'next';
+      return `<div class="appt-item"${isNext?' style="background:var(--rose-light);margin:0 -16px;padding:10px 16px;border-radius:10px"':''}>
+        <div class="appt-time"><strong>${a.hora}</strong>h</div>
+        <div class="appt-dot ${a.status}"></div>
+        <div class="appt-info">
+          <div class="appt-name">${c.nome}</div>
+          <div class="appt-service">${a.servico}</div>
+        </div>
+        <div class="appt-right">
+          <div class="appt-price">${formatBRL(a.valor)}</div>
+          <div class="badge ${a.status}">${badgeMap[a.status]||'Agendado'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // parcelas
+  const parcelados = payments.filter(p => p.parcelas > 1);
+  const plist = document.getElementById('home-parcelas-list');
+  if (parcelados.length === 0) {
+    plist.innerHTML = '<div style="font-size:13px;color:var(--muted);font-family:sans-serif;padding:4px 0">Nenhuma parcela em aberto</div>';
+  } else {
+    plist.innerHTML = parcelados.map(p => {
+      const c = getClient(p.clienteId);
+      const paid = Math.floor(p.parcelas / 2);
+      const pct = Math.round((paid / p.parcelas) * 100);
+      const parcVal = Math.round(p.valor / p.parcelas);
+      const restam = (p.parcelas - paid) * parcVal;
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;color:var(--text);font-family:sans-serif">${c.nome} — ${p.servico}</div>
+            <div style="font-size:12px;color:var(--muted);font-family:sans-serif;margin-top:2px">${paid}/${p.parcelas} parcelas pagas</div>
+          </div>
+          <div style="font-size:13px;color:var(--rose-dark);font-family:sans-serif">${formatBRL(restam)} restam</div>
+        </div>
+        <div class="installment-bar"><div class="installment-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ===== AGENDA =====
+function renderAgenda() {
+  const appts = appointments.filter(a => a.data === selectedAgendaDate).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const label = document.getElementById('agenda-day-label');
+  const dayNames = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const d = new Date(selectedAgendaDate + 'T12:00:00');
+  label.textContent = `${dayNames[d.getDay()]}, ${formatDate(selectedAgendaDate)} — ${appts.length} atendimento${appts.length!==1?'s':''}`;
+
+  const list = document.getElementById('agenda-list');
+  if (appts.length === 0) {
+    list.innerHTML = '<div class="empty"><i class="ti ti-calendar" aria-hidden="true"></i>Nenhum agendamento neste dia</div>';
+  } else {
+    list.innerHTML = appts.map(a => {
+      const c = getClient(a.clienteId);
+      const badgeMap = { done:'Concluído', next:'Em breve', later:'Agendado' };
+      const isNext = a.status === 'next';
+      return `<div class="appt-item" style="padding:14px 16px${isNext?';background:var(--rose-light)':''}">
+        <div class="appt-time"><strong>${a.hora}</strong>h</div>
+        <div class="appt-dot ${a.status}"></div>
+        <div class="appt-info">
+          <div class="appt-name">${c.nome}</div>
+          <div class="appt-service">${a.servico}${a.duracao?' · '+a.duracao:''}</div>
+        </div>
+        <div class="appt-right">
+          <div class="appt-price">${formatBRL(a.valor)}</div>
+          <div class="badge ${a.status}">${badgeMap[a.status]||'Agendado'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ===== CLIENTES =====
+let filteredClients = [];
+let currentClientId = null;
+
+function renderClients(filter='') {
+  filteredClients = filter
+    ? clients.filter(c => c.nome.toLowerCase().includes(filter.toLowerCase()))
+    : [...clients];
+
+  // Update datalist
+  const dl = document.getElementById('client-datalist');
+  dl.innerHTML = clients.map(c=>`<option value="${c.nome}"></option>`).join('');
+
+  const list = document.getElementById('clients-list');
+  if (filteredClients.length === 0) {
+    list.innerHTML = '<div class="empty"><i class="ti ti-users" aria-hidden="true"></i>Nenhuma cliente encontrada</div>';
+    return;
+  }
+  list.innerHTML = filteredClients.map(c => {
+    const apptCount = appointments.filter(a => a.clienteId === c.id).length;
+    const totalGasto = payments.filter(p => p.clienteId === c.id).reduce((s,p)=>s+Number(p.valor),0);
+    const lastAppt = appointments.filter(a=>a.clienteId===c.id).sort((a,b)=>b.data.localeCompare(a.data))[0];
+    return `<div class="client-item" onclick="openClientDetail(${c.id})">
+      <div class="client-avatar" style="background:${c.cor}">${initials(c.nome)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="client-name">${c.nome}</div>
+        <div class="client-detail">${lastAppt?'Última visita: '+formatDate(lastAppt.data)+' · ':''}${apptCount} atendimento${apptCount!==1?'s':''}</div>
+      </div>
+      <i class="ti ti-chevron-right" style="color:var(--muted);font-size:18px" aria-hidden="true"></i>
+    </div>`;
+  }).join('');
+}
+
+function filterClients() {
+  renderClients(document.getElementById('search-input').value);
+}
+
+function openClientDetail(id) {
+  currentClientId = id;
+  const c = getClient(id);
+  const apptCount = appointments.filter(a => a.clienteId === id).length;
+  const totalGasto = payments.filter(p => p.clienteId === id).reduce((s,p)=>s+Number(p.valor),0);
+
+  document.getElementById('cd-avatar').textContent = initials(c.nome);
+  document.getElementById('cd-avatar').style.background = c.cor;
+  document.getElementById('cd-nome').textContent = c.nome;
+  document.getElementById('cd-tel').textContent = c.tel || 'Sem telefone';
+  document.getElementById('cd-count').textContent = apptCount;
+  document.getElementById('cd-total').textContent = formatBRL(totalGasto);
+
+  const obsBlock = document.getElementById('cd-obs-block');
+  if (c.obs) { obsBlock.style.display=''; document.getElementById('cd-obs').textContent = c.obs; }
+  else obsBlock.style.display='none';
+
+  const anivBlock = document.getElementById('cd-aniv-block');
+  if (c.aniv) {
+    anivBlock.style.display='';
+    const [y,m,d] = c.aniv.split('-');
+    const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    document.getElementById('cd-aniv').textContent = `${d} de ${months[parseInt(m)-1]}`;
+  } else anivBlock.style.display='none';
+
+  openModal('modal-cliente-detalhe');
+}
+
+function whatsappCliente() {
+  const c = getClient(currentClientId);
+  if (!c.tel) { showToast('Telefone não cadastrado'); return; }
+  const num = c.tel.replace(/\D/g,'');
+  window.open(`https://wa.me/55${num}`, '_blank');
+}
+
+function agendarParaCliente() {
+  closeModal('modal-cliente-detalhe');
+  setTimeout(() => {
+    const c = getClient(currentClientId);
+    document.getElementById('ag-cliente').value = c.nome;
+    openModal('modal-agendar');
+  }, 300);
+}
+
+// ===== FINANCEIRO =====
+function renderFinanceiro() {
+  // parcelas
+  const parcelados = payments.filter(p => p.parcelas > 1);
+  const fpList = document.getElementById('fin-parcelas');
+  if (parcelados.length === 0) {
+    fpList.innerHTML = '<div style="font-size:13px;color:var(--muted);font-family:sans-serif">Nenhuma parcela em aberto</div>';
+  } else {
+    fpList.innerHTML = parcelados.map(p => {
+      const c = getClient(p.clienteId);
+      const paid = Math.floor(p.parcelas / 2);
+      const parcVal = Math.round(p.valor / p.parcelas);
+      const restam = (p.parcelas - paid) * parcVal;
+      return `<div class="summary-row">
+        <div><div class="summary-label">💳 ${c.nome} — ${p.servico}</div>
+          <div style="font-size:11px;color:var(--muted);font-family:sans-serif">${paid}/${p.parcelas} pagas · ${formatBRL(parcVal)}/parcela</div>
+        </div>
+        <div style="font-size:14px;color:var(--rose-dark);font-family:sans-serif">+${formatBRL(restam)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // services ranking
+  const svMap = {};
+  appointments.forEach(a => { svMap[a.servico] = (svMap[a.servico]||0)+1; });
+  const svSorted = Object.entries(svMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxSv = svSorted[0]?.[1] || 1;
+  const fsList = document.getElementById('fin-servicos');
+  fsList.innerHTML = svSorted.map(([sv,n],i) => {
+    const pct = Math.round((n/maxSv)*100);
+    const colors = ['var(--rose-deep)','var(--rose-mid)','var(--rose-light)','#D3D1C7','#B4B2A9'];
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;font-family:sans-serif;color:var(--text)">${sv}</span>
+        <span style="font-size:13px;font-family:sans-serif;color:var(--muted)">${n}x</span>
+      </div>
+      <div class="service-bar"><div class="service-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
+    </div>`;
+  }).join('') || '<div style="font-size:13px;color:var(--muted);font-family:sans-serif">Nenhum serviço registrado ainda</div>';
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  requestAnimationFrame(() => el.classList.add('open'));
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('open');
+  setTimeout(() => el.style.display='none', 260);
+}
+function handleOverlayClick(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+// ===== FORM ACTIONS =====
+function selectPay(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('parcel-group').style.display =
+    el.textContent.includes('Parcelado') ? 'block' : 'none';
+}
+
+function salvarAgendamento() {
+  const nomeCliente = document.getElementById('ag-cliente').value.trim();
+  const servico = document.getElementById('ag-servico').value.trim();
+  const data = document.getElementById('ag-data').value;
+  const hora = document.getElementById('ag-hora').value;
+  const valor = parseFloat(document.getElementById('ag-valor').value) || 0;
+  const duracao = document.getElementById('ag-duracao').value.trim();
+  const obs = document.getElementById('ag-obs').value.trim();
+
+  if (!nomeCliente || !servico || !data) { showToast('Preencha cliente, serviço e data'); return; }
+
+  let client = clients.find(c => c.nome.toLowerCase() === nomeCliente.toLowerCase());
+  if (!client) {
+    client = { id: Date.now(), nome: nomeCliente, tel:'', obs:'', aniv:'', cor: randomColor() };
+    clients.push(client);
+  }
+
+  const newId = Date.now() + 1;
+  appointments.push({ id:newId, clienteId:client.id, servico, data, hora, valor, duracao, obs, status:'later' });
+  saveAll();
+
+  // clear form
+  ['ag-cliente','ag-servico','ag-data','ag-hora','ag-valor','ag-duracao','ag-obs'].forEach(id => {
+    document.getElementById(id).value = id==='ag-hora'?'09:00':'';
+  });
+
+  closeModal('modal-agendar');
+  showToast('Agendamento salvo! ✓');
+  if (currentTab === 'agenda') renderAgenda();
+  if (currentTab === 'home') renderHome();
+}
+
+function salvarPagamento() {
+  const nomeCliente = document.getElementById('pg-cliente').value.trim();
+  const servico = document.getElementById('pg-servico').value.trim();
+  const valor = parseFloat(document.getElementById('pg-valor').value) || 0;
+  const formaEl = document.querySelector('.pay-method.selected');
+  const forma = formaEl ? formaEl.textContent.replace(/[^\w\s]/g,'').trim().toLowerCase() : 'dinheiro';
+  const parcelas = parseInt(document.getElementById('pg-parcelas').value) || 1;
+
+  if (!nomeCliente || !servico || !valor) { showToast('Preencha todos os campos'); return; }
+
+  let client = clients.find(c => c.nome.toLowerCase() === nomeCliente.toLowerCase());
+  if (!client) {
+    client = { id: Date.now(), nome: nomeCliente, tel:'', obs:'', aniv:'', cor: randomColor() };
+    clients.push(client);
+  }
+
+  payments.push({ id: Date.now(), clienteId:client.id, servico, valor, forma, parcelas: forma.includes('parcel')?parcelas:1, data:todayStr });
+  saveAll();
+
+  ['pg-cliente','pg-servico','pg-valor','pg-parcelas'].forEach(id => document.getElementById(id).value='');
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));
+  document.querySelector('.pay-method').classList.add('selected');
+  document.getElementById('parcel-group').style.display='none';
+
+  closeModal('modal-pagamento');
+  showToast('Pagamento registrado! ✓');
+  if (currentTab === 'financeiro') renderFinanceiro();
+  if (currentTab === 'home') renderHome();
+}
+
+function salvarCliente() {
+  const nome = document.getElementById('nc-nome').value.trim();
+  const tel = document.getElementById('nc-tel').value.trim();
+  const aniv = document.getElementById('nc-aniv').value;
+  const obs = document.getElementById('nc-obs').value.trim();
+
+  if (!nome) { showToast('Digite o nome da cliente'); return; }
+  if (clients.find(c=>c.nome.toLowerCase()===nome.toLowerCase())) { showToast('Cliente já cadastrada'); return; }
+
+  clients.push({ id:Date.now(), nome, tel, obs, aniv, cor:randomColor() });
+  saveAll();
+
+  ['nc-nome','nc-tel','nc-aniv','nc-obs'].forEach(id => document.getElementById(id).value='');
+  closeModal('modal-novo-cliente');
+  showToast('Cliente cadastrada! ✓');
+  renderClients(document.getElementById('search-input').value);
+  updateHeader('clientes');
+}
+
+function randomColor() {
+  const colors = ['#D4537E','#639922','#185FA5','#BA7517','#0F6E56','#993C1D','#534AB7','#0F6E56','#D85A30'];
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+function init() {
+  // set today date default in inputs
+  document.getElementById('ag-data').value = todayStr;
+  updateHeader('home');
+  renderHome();
+  renderFinanceiro();
+  renderClients();
+}
+
+init();
+</script>
+</body>
+</html>
